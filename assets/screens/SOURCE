@@ -1,4 +1,4 @@
-2.3.2
+2.3.3
 
 The app version the pictures in this folder show.
 
@@ -96,6 +96,12 @@ Accounts, Investments, Analytics, Money Flow, Loans and Transactions (2.3.2 soft
 cards' edges, edges the change chips, and draws a chosen filter chip one way under Graphite).
 The other 32, Home's and Backups' light pairs and the first-launch steps among them, were byte
 for byte the same, as was the share picture.
+For v2.26.4 every scene was rendered again from app 2.3.3, the same way. Of the 44, twenty-four
+came out different and went in: the light and dark pairs of Accounts, Investments, Analytics,
+Money Flow, Loans and Transactions (2.3.3 gives the summary cards' change chips a trend arrow,
+puts each account under one Money Flow tab so In + Out + No Change come to All, and tidies the
+icons and rows those pages share). Home's, Backups' and the first-launch steps' pictures were
+byte for byte the same, as was the share picture.
 
 Since site v2.21.0 the app's pictures have a gap at the top and the bottom in the screen's
 own colour: the gallery draws no status bar, so the page's title sat on the frame's top
