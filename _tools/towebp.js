@@ -21,8 +21,9 @@ const fades = new Set(['txn', 'accounts', 'flow']);
 // opens in Rainbow (2.25.29 kept them Yellow, as a new install then started).
 // Since site 2.26.2 every light picture, the first-launch steps among them, shows Graphite (the
 // app's Slate, stored as SKY; the gallery's light-sky look, renamed light-slate by
-// gallery-changes.js) -- the owner's choice (2026-11-26). Dark stays Yellow.
-const look = t => t === 'light' ? 'light-slate' : 'dark-yellow';
+// gallery-changes.js) -- the owner's choice (2026-11-26). Dark stays Yellow. Since site 2.26.5
+// (app 2.3.5) the gallery names that look light-graphite itself.
+const look = t => t === 'light' ? 'light-graphite' : 'dark-yellow';
 const jobs = [];
 for (const [k, s] of Object.entries(scenes)) for (const t of ['light', 'dark']) for (const bn of [false, true])
   jobs.push([`app-${k}-${t}${bn ? '-bn' : ''}.webp`, `${s}${bn ? '-bn' : ''}-${look(t)}.png`, `${s}-${look(t)}.png`, fades.has(k)]);

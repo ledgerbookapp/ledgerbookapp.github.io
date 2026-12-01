@@ -1,4 +1,4 @@
-2.3.3
+2.3.5
 
 The app version the pictures in this folder show.
 
@@ -102,6 +102,13 @@ Money Flow, Loans and Transactions (2.3.3 gives the summary cards' change chips 
 puts each account under one Money Flow tab so In + Out + No Change come to All, and tidies the
 icons and rows those pages share). Home's, Backups' and the first-launch steps' pictures were
 byte for byte the same, as was the share picture.
+App 2.3.4 was rendered too, and all 44 came out byte for byte the same, so nothing was retaken.
+For v2.26.5 every scene was rendered again from app 2.3.5. From 2.3.5 the gallery draws Graphite
+itself, as its LightGraphite look, "light-graphite", so gallery-changes.js no longer adds or
+renames a look, and towebp.js takes the -light-graphite renders (the same pictures -light-slate
+gave: 40 of the 44 came out byte for byte the same). The four that differ went in: the Loans
+pairs, light and dark (2.3.5 draws Active, Due and Settled in one width, the widest's, centred).
+The share picture, made from the unchanged dark Home, stays.
 
 Since site v2.21.0 the app's pictures have a gap at the top and the bottom in the screen's
 own colour: the gallery draws no status bar, so the page's title sat on the frame's top

@@ -1,5 +1,5 @@
 // Website render only, never committed to the app: the site's changes to the gallery, applied
-// to a worktree of the release tag (v2.3.3 since site 2.26.4). Usage: node gallery-changes.js <worktree>. Built for site
+// to a worktree of the release tag (v2.3.5 since site 2.26.5). Usage: node gallery-changes.js <worktree>. Built for site
 // 2.21.0-2.23.2; the month counted from the gallery's held clock (25 Oct 2026) since 2.25.1.
 const fs = require('fs');
 const root = process.argv[2] + '/app/src/test/java/com/ledgerbook/app/gallery/';
@@ -29,12 +29,9 @@ edit('GalleryTest.kt', [
   private val bnNotes: Boolean get() = webScene && sceneName.methodName.let { it.contains("Bangla") || it == "bangla" }
   private fun w(en: String, bn: String) = if (bnNotes) bn else en
 `],
-  // Website render only (site 2.25.29): a fifth look, Rainbow on the light theme -- the gallery
-  // draws only Yellow and Sky. And since site 2.26.2 the light Sky look is named for what the app
-  // has called it since 2.3.0, Slate (Graphite on its pages; SKY in storage): LightSlate,
-  // "light-slate", which the light pictures show (owner, 2026-11-26).
-  ['    LightSky(false, ThemeColorMode.SKY, "light-sky")\n',
-   '    LightSlate(false, ThemeColorMode.SKY, "light-slate"),\n    LightRainbow(false, ThemeColorMode.RAINBOW, "light-rainbow")\n'],
+  // Site 2.25.29-2.26.4 added a look here: LightRainbow, then the gallery's LightSky renamed
+  // LightSlate, "light-slate". From app 2.3.5 the gallery draws Graphite itself, as LightGraphite,
+  // "light-graphite", which the light pictures show (owner, 2026-11-26), so the site adds none.
   ['repository.insertAccount(BankAccount(accountName = "CITY BANK A/C", accountType = "Savings", accountNumberSuffix = "9032", balance = 68250.0,',
    'val city = repository.insertAccountReturningId(BankAccount(accountName = "CITY BANK A/C", accountType = "Savings", accountNumberSuffix = "9032", balance = 0.0,'],
   ['val cash = repository.insertAccountReturningId(BankAccount(accountName = "Cash in Hand",',
