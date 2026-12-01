@@ -1,4 +1,4 @@
-2.3.5
+2.3.6
 
 The app version the pictures in this folder show.
 
@@ -109,6 +109,12 @@ renames a look, and towebp.js takes the -light-graphite renders (the same pictur
 gave: 40 of the 44 came out byte for byte the same). The four that differ went in: the Loans
 pairs, light and dark (2.3.5 draws Active, Due and Settled in one width, the widest's, centred).
 The share picture, made from the unchanged dark Home, stays.
+For v2.26.6 every scene was rendered again from app 2.3.6, the same way. Of the 44, twenty came
+out different and went in: the light and dark pairs of Home, Accounts, Investments, Analytics and
+Money Flow (2.3.6 shows the cards' figures in whole taka, with sums that add up, and sorts Money
+Flow's tabs by what moved, so an account money left is under Out even when it ended higher).
+Transactions', Loans', Backups' and the first-launch steps' pictures were byte for byte the same.
+The share picture was made again from the new dark Home.
 
 Since site v2.21.0 the app's pictures have a gap at the top and the bottom in the screen's
 own colour: the gallery draws no status bar, so the page's title sat on the frame's top
