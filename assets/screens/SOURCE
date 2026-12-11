@@ -1,4 +1,4 @@
-2.3.6
+2.3.8
 
 The app version the pictures in this folder show.
 
@@ -115,6 +115,11 @@ Money Flow (2.3.6 shows the cards' figures in whole taka, with sums that add up,
 Flow's tabs by what moved, so an account money left is under Out even when it ended higher).
 Transactions', Loans', Backups' and the first-launch steps' pictures were byte for byte the same.
 The share picture was made again from the new dark Home.
+App 2.3.7 was rendered too, and all 44 came out byte for byte the same, so nothing was retaken.
+For v2.26.7 every scene was rendered again from app 2.3.8, the same way. Of the 44, four came out
+different and went in: the first-launch name step, light and dark, English and Bangla (2.3.8
+moves the app's fields to TextFieldState). The other 40 were byte for byte the same, as was the
+share picture.
 
 Since site v2.21.0 the app's pictures have a gap at the top and the bottom in the screen's
 own colour: the gallery draws no status bar, so the page's title sat on the frame's top
