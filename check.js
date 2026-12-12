@@ -20,8 +20,15 @@
  */
 const fs = require('fs');
 const path = require('path');
+// Every path below is the site's own; `node site/check.js` from the app folder used to die
+// on the first read.
+process.chdir(__dirname);
 
 const PAGES = ['index.html', 'features.html', 'install.html', 'privacy.html'];
+const SITE_JS = fs.readFileSync('assets/site.js', 'utf8');
+// The repository and the always-newest file, as site.js spells them.
+const REPO_M = SITE_JS.match(/const REPO = '([^/']+)\/([^']+)'/) || [];
+const LATEST_APK = REPO_M[0] ? `https://github.com/${REPO_M[1]}/${REPO_M[2]}/releases/latest/download/LedgerBook.apk` : null;
 // Pages with no header of their own -- the QR code's landing page -- still get every
 // check but the two about the header. get.html was once left out entirely, so a renamed
 // string or a moved icon there would have gone unreported.
@@ -85,15 +92,26 @@ for (const page of [...PAGES, ...HEADERLESS]) {
   }
 
   for (const m of html.matchAll(/(?:src|srcset|href|data-bn)="((?:assets)\/[^"]+)"/g))
-    if (!fs.existsSync(m[1])) note(`${page}: ${m[1]} is referenced but not on disk`);
+    for (const one of m[1].split(',').map(x => x.trim().split(/\s+/)[0]))
+      if (one && !fs.existsSync(one)) note(`${page}: ${one} is referenced but not on disk`);
+  // Links between the pages, which the line above never looked at.
+  for (const m of html.matchAll(/href="([a-z0-9-]+\.html)(?:#[^"]*)?"/g))
+    if (!fs.existsSync(m[1])) note(`${page}: links to ${m[1]}, which is not here`);
+  // Every download link written into the page is the one site.js would put there, so a
+  // renamed repository cannot leave the no-script links on the old one.
+  for (const m of html.matchAll(/href="(https:\/\/github\.com\/[^"]*\.apk)"/g))
+    if (m[1] !== LATEST_APK) note(`${page}: a download link goes to ${m[1]}, site.js's LATEST_APK is ${LATEST_APK}`);
 
   // Every <img> carries its own size so the page does not jump as pictures arrive.
   for (const m of html.matchAll(/<img\b[^>]*>/g))
     if (!/width="\d+"/.test(m[0]) || !/height="\d+"/.test(m[0]))
       note(`${page}: an <img> has no width/height -- ${m[0].slice(0, 60)}`);
 
-  for (const need of ['assets/site.css', 'assets/strings.js', 'assets/site.js'])
-    if (!html.includes(need)) note(`${page}: does not load ${need}`);
+  // Comments taken out first: a commented-out tag is not a load.
+  const live = html.replace(/<!--[\s\S]*?-->/g, '');
+  if (!/<link\b[^>]*href="assets\/site\.css"/.test(live)) note(`${page}: does not load assets/site.css`);
+  for (const need of ['assets/strings.js', 'assets/site.js'])
+    if (!live.includes(`<script src="${need}"></script>`)) note(`${page}: does not load ${need}`);
 
   if (HEADERLESS.includes(page)) continue;
 
@@ -131,12 +149,9 @@ for (const page of [...PAGES, ...HEADERLESS]) {
   if (FIX && changed) { fs.writeFileSync(page, html); console.log('rewrote ' + page); }
 }
 
-// Keys the script builds into markup of its own, and the captions it reads by name.
-for (const m of fs.readFileSync('assets/site.js', 'utf8').matchAll(/data-s(?:-rich|-label)?="([^"]+)"/g))
+// Keys the script builds into markup of its own.
+for (const m of SITE_JS.matchAll(/data-s(?:-rich|-label)?="([^"]+)"/g))
   if (!S[m[1]]) note(`site.js: builds data-s="${m[1]}", which the catalogue does not have`);
-for (const page of [...PAGES, ...HEADERLESS])
-  for (const m of fs.readFileSync(page, 'utf8').matchAll(/data-cap="([^"]+)"/g))
-    if (!S[m[1]]) note(`${page}: data-cap="${m[1]}" has no entry in the catalogue`);
 
 // The 404 page is served at any depth, so it names its files from the root
 // (/assets/...) and loads no script; its header is meant to differ. It still gets the
@@ -150,6 +165,8 @@ for (const page of [...PAGES, ...HEADERLESS])
   }
   for (const m of html.matchAll(/(?:src|srcset|href)="\/(assets\/[^"]+)"/g))
     if (!fs.existsSync(m[1])) note(`404.html: /${m[1]} is referenced but not on disk`);
+  for (const m of html.matchAll(/href="\/([a-z0-9-]+\.html)"/g))
+    if (!fs.existsSync(m[1])) note(`404.html: links to /${m[1]}, which is not here`);
   for (const m of html.matchAll(/<img\b[^>]*>/g))
     if (!/width="\d+"/.test(m[0]) || !/height="\d+"/.test(m[0]))
       note(`404.html: an <img> has no width/height -- ${m[0].slice(0, 60)}`);
@@ -159,6 +176,11 @@ const [first, ...rest] = [...headers.keys()];
 for (const page of rest)
   if (headers.get(page) !== headers.get(first))
     note(`${page}: its header has drifted from ${first}'s`);
+
+// -- what the stylesheet loads ----------------------------------------------------
+for (const m of fs.readFileSync('assets/site.css', 'utf8').matchAll(/url\(\s*['"]?([^'")]+)['"]?\s*\)/g))
+  if (!/^(data:|https?:|#)/.test(m[1]) && !fs.existsSync(path.join('assets', m[1])))
+    note(`site.css: url(${m[1]}) is not on disk`);
 
 // -- the SVGs -------------------------------------------------------------------
 // An SVG file is XML, and XML forbids "--" inside a comment. A browser that meets one
@@ -172,19 +194,40 @@ for (const f of fs.readdirSync('assets').filter(n => n.endsWith('.svg')))
 // SITE_VERSION in site.js is the number; each footer also carries it as plain text for
 // a reader without script. A publish that raises one and not the other is caught here.
 {
-  const sv = (fs.readFileSync('assets/site.js', 'utf8').match(/const SITE_VERSION = '([^']+)'/) || [])[1];
+  const sv = (SITE_JS.match(/const SITE_VERSION = '([^']+)'/) || [])[1];
   if (!sv) note('site.js: SITE_VERSION not found');
-  else for (const page of PAGES) {
-    const m = fs.readFileSync(page, 'utf8').match(/data-site-version>([^<]*)</);
-    if (!m) note(`${page}: its footer has no website version`);
-    else if (m[1] !== 'Website v' + sv) note(`${page}: footer says "${m[1]}", SITE_VERSION is ${sv}`);
+  else {
+    for (const page of PAGES) {
+      const m = fs.readFileSync(page, 'utf8').match(/data-site-version>([^<]*)</);
+      if (!m) note(`${page}: its footer has no website version`);
+      else if (m[1] !== 'Website v' + sv) note(`${page}: footer says "${m[1]}", SITE_VERSION is ${sv}`);
+    }
+    // The other places a publish raises by hand, which agreed only because nobody forgot.
+    const readme = (fs.readFileSync('README.md', 'utf8').match(/Every footer says "Website v([^"]+)"/) || [])[1];
+    if (readme !== sv) note(`README.md: says the footer reads v${readme}, SITE_VERSION is ${sv}`);
+    const top = (fs.readFileSync('CHANGELOG.md', 'utf8').match(/^\| (\d+\.\d+\.\d+) \|/m) || [])[1];
+    if (top !== sv) note(`CHANGELOG.md: its newest row is ${top}, SITE_VERSION is ${sv}`);
   }
 }
 
+// -- which app release, everywhere it is named -------------------------------------
+{
+  const app = (fs.readFileSync('assets/screens/SOURCE', 'utf8').split(/\r?\n/)[0] || '').trim();
+  const tool = (fs.readFileSync('_tools/README.md', 'utf8').match(/worktree add --detach "\$S\/g" v(\S+)/) || [])[1];
+  const changes = (fs.readFileSync('_tools/gallery-changes.js', 'utf8').match(/release tag \(v(\d+\.\d+\.\d+)/) || [])[1];
+  if (tool !== app) note(`_tools/README.md: renders from v${tool}, assets/screens/SOURCE says ${app}`);
+  if (changes !== app) note(`_tools/gallery-changes.js: line 2 says v${changes}, assets/screens/SOURCE says ${app}`);
+}
+
 // -- what the script reaches for ------------------------------------------------
-const js = fs.readFileSync('assets/site.js', 'utf8');
+const js = SITE_JS;
 for (const m of js.matchAll(/\bS\.([A-Za-z][A-Za-z0-9]*)/g))
   if (!S[m[1]]) note(`site.js: reads S.${m[1]}, which the catalogue does not have`);
+// And S[...] with the key worked out: the names it can come out as -- a quoted name that is
+// the whole expression or a branch of ?: (not one it is compared with).
+for (const m of js.matchAll(/\bS\[([^\]]+)\]/g))
+  for (const q of m[1].matchAll(/(?:^\s*|[?:]\s*)'([A-Za-z][A-Za-z0-9]*)'/g))
+    if (!S[q[1]]) note(`site.js: reads S['${q[1]}'], which the catalogue does not have`);
 
 // -- the releases repository ------------------------------------------------------
 //
@@ -202,12 +245,14 @@ for (const m of js.matchAll(/\bS\.([A-Za-z][A-Za-z0-9]*)/g))
 {
   const appSrc = path.join('..', 'app', 'src', 'main', 'java', 'com', 'ledgerbook', 'app',
     'data', 'update', 'GitHubReleaseService.kt');
-  const siteOwner = (fs.readFileSync('assets/site.js', 'utf8')
-    .match(/const REPO = '([^/']+)\/([^']+)'/) || []);
-  if (fs.existsSync(appSrc) && siteOwner[1]) {
+  const siteOwner = REPO_M;
+  if (!siteOwner[1]) note('site.js: no REPO line found, so the repository could not be compared');
+  else if (fs.existsSync(appSrc)) {
     const kt = fs.readFileSync(appSrc, 'utf8');
     const owner = (kt.match(/defaultOwner:\s*String\s*=\s*"([^"]+)"/) || [])[1];
     const repo = (kt.match(/defaultRepo:\s*String\s*=\s*"([^"]+)"/) || [])[1];
+    // A reworded line in the app would otherwise pass this check without comparing a thing.
+    if (!owner || !repo) note(`${appSrc}: defaultOwner/defaultRepo not found, so the repository could not be compared`);
     if (owner && owner !== siteOwner[1]) {
       note(`site.js: downloads from ${siteOwner[1]}, the app updates from ${owner}`);
     }
@@ -225,8 +270,8 @@ for (const m of js.matchAll(/\bS\.([A-Za-z][A-Za-z0-9]*)/g))
 {
   const f = 'assets/screens/SOURCE';
   if (!fs.existsSync(f)) note(`${f}: missing — it names the app version the screenshots show`);
-  else if (!/^\d+\.\d+\.\d+$/m.test(fs.readFileSync(f, 'utf8'))) {
-    note(`${f}: no version line in it, so nothing records which app the pictures show`);
+  else if (!/^\d+\.\d+\.\d+$/.test((fs.readFileSync(f, 'utf8').split(/\r?\n/)[0] || '').trim())) {
+    note(`${f}: its first line is not a version, so nothing records which app the pictures show`);
   }
 }
 
@@ -243,21 +288,28 @@ for (const m of js.matchAll(/\bS\.([A-Za-z][A-Za-z0-9]*)/g))
   const { execFileSync } = require('child_process');
   const gitDay = (f) => {
     try {
-      return execFileSync('git', ['log', '-1', '--format=%cs', '--', f], { encoding: 'utf8' }).trim();
+      return execFileSync('git', ['log', '-1', '--format=%cs', '--', f], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
     } catch {
       return ''; // no git here (a zip, a CI checkout without history): not this check's business
     }
   };
-  const map = { '/': 'index.html' };
   const sitemap = fs.existsSync('sitemap.xml') ? fs.readFileSync('sitemap.xml', 'utf8') : '';
-  for (const m of sitemap.matchAll(/<loc>[^<]*?\/([^/<]*)<\/loc>\s*<lastmod>([^<]+)<\/lastmod>/g)) {
-    const page = map[''] && m[1] === '' ? 'index.html' : (m[1] || 'index.html');
-    if (!fs.existsSync(page)) continue;
+  if (!sitemap) note('sitemap.xml: missing');
+  const listed = new Set();
+  for (const u of sitemap.matchAll(/<url>([\s\S]*?)<\/url>/g)) {
+    const loc = (u[1].match(/<loc>[^<]*?\/([^/<]*)<\/loc>/) || [])[1];
+    const lastmod = (u[1].match(/<lastmod>([^<]+)<\/lastmod>/) || [])[1];
+    if (loc === undefined || !lastmod) { note(`sitemap.xml: an entry has no <loc> or no <lastmod> -- ${u[1].trim().slice(0, 60)}`); continue; }
+    const page = loc || 'index.html';
+    listed.add(page);
+    if (!fs.existsSync(page)) { note(`sitemap.xml: lists ${page}, which is not here`); continue; }
+    const m = [null, loc, lastmod];
     const changed = gitDay(page);
     if (changed && m[2] < changed) {
       note(`sitemap.xml: ${page} says lastmod ${m[2]}, but it last changed ${changed}`);
     }
   }
+  for (const page of PAGES) if (sitemap && !listed.has(page)) note(`sitemap.xml: does not list ${page}`);
 }
 
 // -- say so ---------------------------------------------------------------------

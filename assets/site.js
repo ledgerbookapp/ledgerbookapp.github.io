@@ -2,8 +2,8 @@
  * Two jobs: choose the language, and point the download button at the newest release.
  *
  * Both are written so the page is useful before either finishes. The words ship in the
- * HTML already, and the download button starts as a link to the releases page -- so a
- * reader on a slow connection, or one whose browser blocks the API call, still gets a
+ * HTML already, and the download button starts as LATEST_APK, the newest release's file --
+ * so a reader on a slow connection, or one whose browser blocks the API call, still gets a
  * page they can read and a file they can fetch.
  */
 
@@ -12,7 +12,9 @@
 // links unfolded and then folds them; and at load it takes the class off again unless
 // this flag says the file that wires the button has run -- so a site.js that never
 // arrived leaves the links in view, not behind a button that does nothing.
-window.LB_READY = true;
+// The flag is raised in the start-up handler after the first applyLang, not here: a
+// strings.js that never arrived makes that applyLang throw, and a flag already up would have kept the links
+// folded behind a menu button nobody had wired.
 document.documentElement.classList.add('js');
 
 /* -- language ------------------------------------------------------------------
@@ -30,7 +32,7 @@ document.documentElement.classList.add('js');
  * number for a fix to what is there, the middle one for a new page, section or feature.
  * The app's version is a separate thing and comes from the releases API.
  */
-const SITE_VERSION = '2.26.7';
+const SITE_VERSION = '2.26.8';
 
 const LANGS = { en: 0, bn: 1 };
 // The language actually on the page. Where storage is blocked the saved choice cannot
@@ -46,7 +48,8 @@ function currentLang() {
   // menu, and the release lookup -- since everything runs from one handler.
   let saved = null;
   try { saved = localStorage.getItem('lb.lang'); } catch (_) { /* storage blocked */ }
-  if (saved && saved in LANGS) return saved;
+  // Own keys only: `in` also matches "constructor" and the rest of the prototype.
+  if (saved && Object.prototype.hasOwnProperty.call(LANGS, saved)) return saved;
   if (appliedLang) return appliedLang;
   return 'en';
 }
@@ -118,7 +121,7 @@ function applyLang(lang) {
   const btn = document.getElementById('lang');
   if (btn) {
     btn.textContent = S.langLabel[i];
-    btn.setAttribute('aria-label', i === 0 ? 'বাংলায় দেখুন' : 'Read in English');
+    btn.setAttribute('aria-label', S.langSwitch[i]);
     // Its words are in the other language, so it says which (WCAG 3.1.2): a screen reader
     // read "বাংলা" with an English voice.
     btn.lang = i === 0 ? 'bn' : 'en';
@@ -134,9 +137,10 @@ function applyLang(lang) {
 
 /* -- the theme -----------------------------------------------------------------
  *
- * Three states, not two: light, dark, and the one most readers are in -- no choice made,
- * follow the phone. The attribute is only written once somebody presses the button, so a
- * reader who never touches it keeps tracking their system if they change it later.
+ * Until the button is first pressed the page follows the phone, and keeps following it if
+ * the phone changes. The attribute is only written once somebody presses the button; after
+ * that the choice stands (there is no way back to "follow the phone" short of clearing the
+ * site's data).
  *
  * A head script has already applied any stored choice before first paint; this only
  * handles the press and keeps the button's label honest.
@@ -154,8 +158,20 @@ function activeTheme() {
 function applyTheme(theme) {
   document.documentElement.dataset.theme = theme;
   try { localStorage.setItem('lb.theme', theme); } catch (_) { /* private window */ }
+  paintBrowserBar();
   labelTheme();
 }
+
+// The browser's own bar takes theme-color, whose two metas follow the phone's setting. A
+// reader who chose the other theme got a pale bar over a dark page, or the reverse. Once a
+// theme is chosen both metas carry that theme's page colour; with none chosen they are
+// left as the HTML wrote them.
+function paintBrowserBar() {
+  if (!document.documentElement.dataset.theme) return;
+  const page = getComputedStyle(document.documentElement).getPropertyValue('--page').trim();
+  if (page) document.querySelectorAll('meta[name="theme-color"]').forEach(m => m.setAttribute('content', page));
+}
+paintBrowserBar();
 
 // With no theme chosen the page follows the phone, which can change while the page is
 // open (a sunset schedule); the button's spoken label follows it too.
@@ -190,6 +206,13 @@ const RELEASES_URL = 'https://github.com/' + REPO + '/releases';
 const LATEST_APK = RELEASES_URL + '/latest/download/LedgerBook.apk';
 
 let release = null;
+// True once this page load has had its own answer from the API, or a kept one young enough
+// to stand for it. A release kept from an earlier visit can be a version behind, so while
+// the lookup is still out the buttons fetch LATEST_APK and the fingerprint waits. If the
+// lookup then fails (rate limited, offline), the kept release is offered whole -- its file,
+// its fingerprint and its words together -- rather than its words over a newer file.
+let releaseFresh = false;
+let lookupDone = false;
 // Settles once the lookup has answered or given up, whichever. get.html waits on it to
 // know where to send the reader; nothing else needs to.
 let releaseReady = Promise.resolve();
@@ -213,21 +236,30 @@ function fmtSize(bytes) {
  * two version lines, the stat and the release card -- so they are found by attribute
  * rather than by id, and one answer fills them all:
  *
- *   data-dl            a link that becomes the file, or stays the releases page.
- *   data-dl-label      inside one: its words, which say which of those two it is.
+ *   data-dl            a link to the file: the release's own once it is known, LATEST_APK until.
+ *   data-dl-label      inside one: its words.
  *   data-rel="..."     line / lineShort / title / size / sha -- one fact each.
  *
  * The ids the install and features pages use (dl, dl-meta, dl-hash) still work, and mean
  * the same as data-dl, data-rel="line" and data-rel="sha" did before there were several.
  */
+// Whether the release on the page may be offered as a file: a fresh one, or a kept one
+// once the lookup has failed and nothing newer is coming.
+const releaseUsable = () => !!release && (releaseFresh || lookupDone);
+// The file every button fetches: the release's own when usable, LATEST_APK otherwise.
+function downloadUrl() {
+  return releaseUsable() ? release.url : LATEST_APK;
+}
+// The fingerprint, only when it is the fingerprint of the file the buttons fetch.
+function shownSha() {
+  return releaseUsable() ? release.sha : null;
+}
+
 function renderRelease() {
   const i = LANGS[currentLang()];
   const fill = (v) => (s) => s.replace('{v}', num(v)).replace('{size}', fmtSize(release.size));
 
-  document.querySelectorAll('#dl, [data-dl]').forEach(a => {
-    a.href = release ? release.url : LATEST_APK;
-    a.removeAttribute('aria-disabled');
-  });
+  document.querySelectorAll('#dl, [data-dl]').forEach(a => { a.href = downloadUrl(); });
   // Both addresses are the file itself, so the button says Download either way. It said
   // "Open the releases page" while it led there, which was true then and is not now.
   const label = S.download[i];
@@ -259,12 +291,13 @@ function renderRelease() {
   set('[data-rel="title"]', f(S.relTitle[i]));
   set('[data-rel="size"]', release.size ? fmtSize(release.size) : '—');
   set('[data-rel="cap3"]', release.size ? f(S.cap3[i]) : S.cap3Plain[i]);
-  if (release.sha) set('#dl-hash, [data-rel="sha"]', release.sha);
-  else set('[data-rel="sha"]', S.relHashWait[i]);
+  const sha = shownSha();
+  if (sha) set('#dl-hash, [data-rel="sha"]', sha);
+  else set('#dl-hash, [data-rel="sha"]', S.relHashWait[i]);
   set('[data-rel="hashTitle"]', f(S.hashTitle[i]));
   set('[data-rel="hashTitleShort"]', 'SHA-256 · ' + num(release.version));
   // Copy is offered only once there is a fingerprint to copy.
-  document.querySelectorAll('[data-copy]').forEach(b => { b.hidden = !release.sha; });
+  document.querySelectorAll('[data-copy]').forEach(b => { b.hidden = !sha; });
 
   // The file's own name in the install guide's two commands. Taken from the link, so it is
   // whatever the release really carries; ASCII digits in both languages, since it is typed.
@@ -285,16 +318,27 @@ function renderRelease() {
  * fingerprint and says so for two seconds, then goes back to saying Copy.
  */
 function setupCopy() {
-  document.querySelectorAll('[data-copy]').forEach(btn => btn.addEventListener('click', async () => {
-    const src = document.querySelector(btn.dataset.copy);
-    if (!src || !release || !release.sha) return;
-    const label = btn.querySelector('[data-s]');
-    try { await navigator.clipboard.writeText(release.sha); } catch (_) { return; }
-    const i = LANGS[currentLang()];
-    label.textContent = S.hashCopied[i];
-    btn.classList.add('is-done');
-    setTimeout(() => { label.textContent = S.hashCopy[LANGS[currentLang()]]; btn.classList.remove('is-done'); }, 2000);
-  }));
+  document.querySelectorAll('[data-copy]').forEach(btn => {
+    let timer = 0;
+    btn.addEventListener('click', async () => {
+      const src = document.querySelector(btn.dataset.copy);
+      const sha = shownSha();
+      if (!src || !sha) return;
+      const label = btn.querySelector('[data-s]');
+      try { await navigator.clipboard.writeText(sha); } catch (_) {
+        // Clipboard refused (an older browser, a locked-down view): select the number so the
+        // reader's own Copy works, rather than a button that silently does nothing.
+        const r = document.createRange(); r.selectNodeContents(src);
+        const sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r);
+        return;
+      }
+      const i = LANGS[currentLang()];
+      label.textContent = S.hashCopied[i];   // the label is aria-live, so it is spoken too
+      btn.classList.add('is-done');
+      clearTimeout(timer);
+      timer = setTimeout(() => { label.textContent = S.hashCopy[LANGS[currentLang()]]; btn.classList.remove('is-done'); }, 2000);
+    });
+  });
 }
 
 /* -- a step's pictures, one at a time on a phone -------------------------------
@@ -330,11 +374,16 @@ function setupGalleries() {
       track.style.height = single ? items[n].offsetHeight + 'px' : '';
       dots.forEach((d, k) => d.classList.toggle('on', k === n));
       if (count) count.textContent = num(n + 1) + ' / ' + num(items.length);
+      // A button that turns disabled while it has focus drops the focus to the page, and a
+      // keyboard reader at the last picture was sent back to the top. Hand it to the other.
+      const had = document.activeElement;
       if (prev) prev.disabled = n === 0;
       if (next) next.disabled = n === items.length - 1;
+      if (had === next && next.disabled && prev && !prev.disabled) prev.focus();
+      else if (had === prev && prev.disabled && next && !next.disabled) next.focus();
     }
-    // A reader who asked the phone for less motion gets the jump, not the glide -- the
-    // stylesheet already held its own animations to that, and this one was missed.
+    // A reader who asked the phone for less motion gets the jump, not the glide, as every
+    // animation in the stylesheet is held to the same setting.
     const still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const go = (d) => track.scrollTo({ left: (at() + d) * track.clientWidth, behavior: still ? 'auto' : 'smooth' });
     if (prev) prev.addEventListener('click', () => go(-1));
@@ -376,18 +425,31 @@ function setMenu(open) {
  * every version line on the site was blank. So the last answer is kept in the browser and
  * shown at once, then replaced if a fresh one arrives. A week old at most: a release is
  * rarely older than that before the next, and a stale number is worse than none.
+ *
+ * One fetched in the last quarter of an hour stands for a fresh answer and the API is not
+ * asked again: going through five pages used to spend five of the sixty. Older than that,
+ * its words are shown while the API is asked, the buttons keep LATEST_APK and the
+ * fingerprint waits; if the API fails, it is offered whole (releaseFresh, above).
  */
 const RELEASE_KEY = 'lb.release';
 const RELEASE_MAX_AGE = 7 * 24 * 3600 * 1000;
+const RELEASE_FRESH_AGE = 15 * 60 * 1000;
 
+// Only GitHub's own download addresses are ever put on a button or handed to location.
+const isReleaseUrl = (u) => typeof u === 'string' && u.startsWith('https://github.com/' + REPO + '/releases/download/');
+
+// True when the kept answer is young enough that the API need not be asked.
 function restoreRelease() {
   try {
     const kept = JSON.parse(localStorage.getItem(RELEASE_KEY) || 'null');
-    if (kept && kept.at && Date.now() - kept.at < RELEASE_MAX_AGE && kept.release && kept.release.url) {
+    if (kept && kept.at && Date.now() - kept.at < RELEASE_MAX_AGE && kept.release && isReleaseUrl(kept.release.url)) {
       release = kept.release;
+      releaseFresh = Date.now() - kept.at < RELEASE_FRESH_AGE;
       renderRelease();
+      return releaseFresh;
     }
   } catch (_) { /* storage blocked or garbled: just wait for the API */ }
+  return false;
 }
 
 /*
@@ -414,7 +476,7 @@ async function loadRelease() {
     // made before 2.0.7 began carrying both.
     const assets = j.assets || [];
     const apk = assets.find(a => a.name === 'LedgerBook.apk') || assets.find(a => a.name.endsWith('.apk'));
-    if (!apk) return;
+    if (!apk || !isReleaseUrl(apk.browser_download_url)) return;
 
     // The fingerprint is published in the body of the release, which is also what the
     // app reads to check its own download. Taken from there rather than from the .sha256
@@ -428,10 +490,13 @@ async function loadRelease() {
       sha: m ? m[1] : null,
       notes: releaseNotesOf(j.body || '')
     };
+    releaseFresh = true;
     try { localStorage.setItem(RELEASE_KEY, JSON.stringify({ at: Date.now(), release })); } catch (_) { /* private window */ }
     renderRelease();
   } catch (_) {
     // Offline, rate limited, or blocked. renderRelease has already left a working link.
+  } finally {
+    if (!releaseFresh) { lookupDone = true; renderRelease(); }
   }
 }
 
@@ -473,8 +538,10 @@ function showDownloadNote() {
     const close = () => { note.remove(); document.removeEventListener('keydown', onKey); };
     note.querySelector('.dl-note-x').addEventListener('click', close);
     document.addEventListener('keydown', onKey);
+    // The words go in a frame after the note is in the page: a live region that arrives
+    // already full is often not read out, one that fills after it is there is.
     document.body.append(note);
-    applyLang(currentLang());
+    requestAnimationFrame(() => applyLang(currentLang()));
   }
   // Pressed again: bring it back into view rather than stacking a second one.
   note.classList.remove('dl-note-in');
@@ -488,7 +555,7 @@ function showDownloadNote() {
 // download that was not happening; a press before the release answers now gets the note.
 document.addEventListener('click', e => {
   const a = e.target.closest && e.target.closest('#dl, [data-dl]');
-  if (a && (a.href === LATEST_APK || (release && a.href === release.url))) showDownloadNote();
+  if (a && (a.href === LATEST_APK || a.href === downloadUrl())) showDownloadNote();
 });
 
 /* -- the privacy page's list of sections ---------------------------------------
@@ -602,9 +669,9 @@ function switchLang(lang) {
 }
 
 // Only the Bengali face ever needs fetching ahead -- Roboto is first in every font
-// stack, so it is already there in both languages. And only for a reader who is likely
-// to want it: one whose browser speaks Bangla, or one who reaches for the switch. An
-// English reader who never does no longer downloads a Bengali font on every page.
+// stack, so it is already there in both languages. The language button's own "বাংলা"
+// already brings in the one weight it is drawn in; this fetches the others, and only for a
+// reader likely to want them: one whose browser speaks Bangla, or one who reaches for the switch.
 let fontsWarmed = false;
 function warmFonts() {
   if (fontsWarmed || !document.fonts || !document.fonts.load) return;
@@ -616,6 +683,8 @@ function warmFonts() {
 /* -- go ------------------------------------------------------------------------ */
 document.addEventListener('DOMContentLoaded', () => {
   applyLang(currentLang());
+  // Words are in, so strings.js arrived: from here the menu is wired below.
+  window.LB_READY = true;
   const btn = document.getElementById('lang');
   if (btn) btn.addEventListener('click', () => {
     switchLang(currentLang() === 'en' ? 'bn' : 'en');
@@ -637,7 +706,14 @@ document.addEventListener('DOMContentLoaded', () => {
   // Choosing a link, pressing Escape, or widening past the fold all put it away again.
   document.querySelectorAll('header nav a').forEach(a =>
     a.addEventListener('click', () => setMenu(false)));
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') setMenu(false); });
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Escape' || !document.body.classList.contains('menu-open')) return;
+    // Focus on a link that is about to be hidden would fall to the page; give it to the button.
+    const nav = document.getElementById('nav');
+    const inside = nav && nav.contains(document.activeElement);
+    setMenu(false);
+    if (inside && menu) menu.focus();
+  });
   // addEventListener on a media query arrived in Safari 14; older ones have only
   // addListener, and calling the missing one threw here and stopped everything after it
   // -- the galleries and the release lookup, which get.html depends on.
@@ -654,6 +730,5 @@ document.addEventListener('DOMContentLoaded', () => {
   setupCopy();
   setupToc();
 
-  restoreRelease();
-  releaseReady = loadRelease();
+  releaseReady = restoreRelease() ? Promise.resolve() : loadRelease();
 });

@@ -55,7 +55,7 @@ read — the ink is a step deeper for exactly that reason. The app hit this same
 
 ## The website's version
 
-Every footer says "Website v2.26.7". `CHANGELOG.md` lists every version and what it was. The number lives once, as SITE_VERSION at the top of
+Every footer says "Website v2.26.8". `CHANGELOG.md` lists every version and what it was. The number lives once, as SITE_VERSION at the top of
 `assets/site.js`, and is raised on every publish: the last part for a fix to what is
 there, the middle part for a new page, section or feature. It is the site's own version and
 has nothing to do with the app's.
@@ -88,16 +88,19 @@ same commit that replaces the pictures.
 
 **Step 4 and the features page are full size.** 1.1.65 split the first launch into
 three screens — the name, the PIN, the PIN again — so step 4 has three pictures, in both
-themes (`step4-*-light`, `step4-*-dark`). The features page has twenty-eight (seven
+themes and both languages (`step4-*-light`, `step4-*-dark`, and their `-bn` twins). The features page has twenty-eight (seven
 screens — the six in a row and the Invest tab beside the deposits — in two themes and two
 languages), and since 2.21.0 thirty-two: Money Flow beside "Seeing where it went", where the
 Analytics picture stood a second time. Since 2.18.0 they are the app's own gallery: the screens the app's GalleryTest
 draws off the JVM, from the release tag named in `assets/screens/SOURCE`, the light
-ones in the Rainbow accent and the dark ones in Yellow (since 2.25.29), scaled from 1078 to 780 wide (780×1736) — sharp on a high-density phone (since
+ones in Graphite (since 2.26.2; Rainbow 2.25.29–2.26.1) and the dark ones in Yellow, scaled into
+764×1700 on a 780×1736 canvas — sharp on a high-density phone (since
 2.14.4 they are not enlarged or offered for saving). Since 2.19.0 every picture in
 `assets/screens/` is WebP at quality 0.9: the fifty weigh about 2.9 MB, where the
-PNGs weighed 7.7 MB. To retake them, run the gallery in a worktree of the release tag (its
-command is at the top of `GalleryTest.kt`) and take the scenes SOURCE names. What was changed
+PNGs weighed 7.7 MB. To retake them, follow `_tools/README.md`: its test list draws only the scenes
+the site uses. Not the whole gallery (the command at the top of `GalleryTest.kt`) — its
+Analytics and Money Flow pages write the same file names as the site's scenes, without the
+title bar, and overwrite them. What was changed
 in the gallery before a render -- a fuller current month, a Bangla scene it lacks -- is
 in SOURCE too.
 

@@ -13,8 +13,9 @@ anything for is worse than no number.
 
 The app's pictures are the app's own gallery: screens drawn off the JVM by the app's
 GalleryTest, rendered from the release tag named above (a worktree of the tag, not the
-working tree), the light pictures in the Rainbow accent and the dark ones in Yellow (since
-site v2.25.29; Yellow in both before), scaled from 1078 to 780 wide (780x1736) and saved as
+working tree), the light pictures in Graphite (since site v2.26.2; Rainbow v2.25.29-2.26.1,
+Yellow in both before) and the dark ones in Yellow, scaled into 764x1700 on a 780x1736
+canvas (see the geometry below) and saved as
 WebP at quality 0.9 (site v2.19.0; PNG before). Scenes: 03-01-Home, 05-Transactions,
 07-Accounts-All, 07-Accounts-Tab-Invest, 09-Loans-Given, 06-Analytics, 11-Backups-On,
 06-Money-Flow (app-flow-*, since site v2.21.0), and for step 4 01-02-Welcome-Name-Typed,
@@ -134,5 +135,5 @@ gallery's small frames): look at those frames before taking the top any lower.
 No WebP encoder is installed on this machine; the PNGs were scaled and encoded by headless
 Chrome's canvas (toDataURL('image/webp', 0.9)), one page per picture.
 
-step1-3 are the phone's own install dialogs, photographed on LB_Clean; they are the same
-pictures as before, only re-encoded from PNG to WebP.
+step1-3 are the phone's own install dialogs, photographed on LB_Clean and re-encoded from PNG
+to WebP; step1-download was taken again on Pixel_10 for site v2.25.20.

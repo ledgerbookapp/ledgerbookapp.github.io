@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-YINsEVIltY8kwywLosxWhfq/OS9v4cHQJHI8Og9s/6U=' 'sha256-hv66zmoyogZekPnS0ktGXg2W4qoG/2M9OOaGKo+4fQs='; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://api.github.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-YINsEVIltY8kwywLosxWhfq/OS9v4cHQJHI8Og9s/6U=' 'sha256-5rKIaRRRUd8q9BfPcOZ/GYK5jKfTWBWSEzwMe706QKY='; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://api.github.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#F8FAFC" media="(prefers-color-scheme: light)">
@@ -62,15 +62,15 @@
     // home page, which says what the app is and what it runs on.
     if (!ON_ANDROID) { go('./'); return; }
     // The lookup has no timeout of its own; a phone on a bad connection should not stare
-    // at this page for a minute before being sent somewhere useful. If a release is
-    // already known from an earlier visit, that is a better place to land than the
-    // releases page when the lookup is merely slow.
-    setTimeout(() => go(release ? release.url : LATEST_APK), 8000);
+    // at this page for a minute before being sent somewhere useful. downloadUrl() is
+    // LATEST_APK until the lookup answers -- never a release kept from an earlier visit,
+    // which may be a version behind.
+    setTimeout(() => go(downloadUrl()), 8000);
     releaseReady.then(() => {
       // The page stays on screen while the file comes down, so it can say what to
       // expect at the end of it. Either address is the file now, so the note is always true.
       showDownloadNote();
-      go(release ? release.url : LATEST_APK);
+      go(downloadUrl());
     });
   });
 </script>

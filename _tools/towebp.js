@@ -8,7 +8,9 @@
 // A list that runs off the foot of the screen (Transactions, Accounts, Money Flow) was cut through
 // a card and then the gap, which read as a broken picture; since site 2.25.20 its last 140px fade
 // into the screen's colour, the owner's choice from three endings.
-// Usage: node towebp.js <contrast folder> <out folder>. From the site 2.21.0-2.25.5 renders.
+// Usage: node towebp.js <contrast folder> <out folder>. Exits 1 if any scene was not drawn or a
+// Bangla one fell back to its English render: each such picture is still written, so the run can
+// be looked at, but it is not one to copy into the site.
 const fs = require('fs'), path = require('path'), { execFileSync } = require('child_process');
 const [src, out] = process.argv.slice(2);
 const CHROME = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
@@ -19,10 +21,9 @@ const fades = new Set(['txn', 'accounts', 'flow']);
 // The app's own screens show Rainbow on the light theme and Yellow after dark (site 2.25.29). The
 // first-launch steps the same since site 2.26.0: from app 2.3.0 a new install on the light theme
 // opens in Rainbow (2.25.29 kept them Yellow, as a new install then started).
-// Since site 2.26.2 every light picture, the first-launch steps among them, shows Graphite (the
-// app's Slate, stored as SKY; the gallery's light-sky look, renamed light-slate by
-// gallery-changes.js) -- the owner's choice (2026-11-26). Dark stays Yellow. Since site 2.26.5
-// (app 2.3.5) the gallery names that look light-graphite itself.
+// Since site 2.26.2 every light picture, the first-launch steps among them, shows Graphite --
+// the owner's choice (2026-11-26). Dark stays Yellow. Since site 2.26.5 (app 2.3.5) the gallery
+// draws that look itself as light-graphite (the app's enum is GRAPHITE), and nothing renames it.
 const look = t => t === 'light' ? 'light-graphite' : 'dark-yellow';
 const jobs = [];
 for (const [k, s] of Object.entries(scenes)) for (const t of ['light', 'dark']) for (const bn of [false, true])
@@ -30,10 +31,11 @@ for (const [k, s] of Object.entries(scenes)) for (const t of ['light', 'dark']) 
 for (const [k, s] of Object.entries(steps)) for (const t of ['light', 'dark']) for (const bn of [false, true])
   jobs.push([`step4-${k}-${t}${bn ? '-bn' : ''}.webp`, `${s}${bn ? '-bn' : ''}-${look(t)}.png`, `${s}-${look(t)}.png`]);
 const html = path.join(out, 'job.html');
+const bad = [];
 for (const [name, want, fallback, fade] of jobs) {
-  if (!fs.existsSync(path.join(src, fallback))) { console.log(name, 'MISSING', fallback); continue; }
+  if (!fs.existsSync(path.join(src, fallback))) { console.log(name, 'MISSING', fallback); bad.push(name + ' missing'); continue; }
   let f = path.join(src, want), copy = false;
-  if (!fs.existsSync(f)) { f = path.join(src, fallback); copy = true; }
+  if (!fs.existsSync(f)) { f = path.join(src, fallback); copy = true; bad.push(name + ' is an English copy'); }
   const b64 = fs.readFileSync(f).toString('base64');
   fs.writeFileSync(html, `<img id=i src="data:image/png;base64,${b64}"><pre id=o></pre><script>
 addEventListener('load',()=>{const c=document.createElement('canvas');c.width=780;c.height=1736;const x=c.getContext('2d');
@@ -57,3 +59,10 @@ o.textContent='@@'+c.toDataURL('image/webp',0.9)+'@@';});</script>`);
   console.log(name, fs.statSync(path.join(out, name)).size, copy ? '(English copy)' : '');
 }
 if (fs.existsSync(html)) fs.unlinkSync(html);
+// Every scene has had its own Bangla render since site 2.20.0, so either is a failed render
+// (a gallery test that timed out), and copying the folder would put an old or English picture
+// in the site under SOURCE's new version.
+if (bad.length) {
+  console.error('\n' + bad.length + ' not drawn as they should be:\n  ' + bad.join('\n  '));
+  process.exit(1);
+}

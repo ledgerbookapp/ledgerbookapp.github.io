@@ -11,8 +11,10 @@
  *   --accent      what you FILL with -- button backgrounds, the logo, a rule.
  *   --accent-ink  what you WRITE with -- links, a figure, anything that is text.
  *
- * The gold is the app's brand #E8B23A in both themes, as the app has drawn it since
- * 2026-10-16 (it retired the amber #F59E0B that the light theme used to fill with). On the
+ * The gold is #E8B23A in both themes -- the app's brand from 2026-10-16 (it retired the
+ * amber #F59E0B the light theme used to fill with) until 2026-11-19, when the app moved to
+ * #F6BD3D with a #C98A06 ink. The site kept #E8B23A, the owner's choice (CHANGELOG 2.25.12);
+ * the app numbers below are the ones it had when this was written. On the
  * dark theme fill and ink are the same value, because #E8B23A carries 9.53 on a card and
  * the dark #1A1408 written on it carries 9.46, so one tone does both jobs. On light paper
  * it cannot: the fill measures 1.85 against the page (1.93 on a white card), so a link in it fails a reader
@@ -263,7 +265,7 @@ nav a:hover, nav a[aria-current="page"] { color: var(--ink); }
   color: var(--ink); background: none; border: 0;
 }
 #menu svg { width: 24px; height: 24px; }
-#menu path { transition: transform .2s; transform-origin: 12px 12px; }
+#menu path { transform-origin: 12px 12px; }
 .menu-open #menu .m-top { transform: translateY(4px) rotate(45deg); }
 .menu-open #menu .m-bot { transform: translateY(-4px) rotate(-45deg); }
 
@@ -304,7 +306,7 @@ nav a:hover, nav a[aria-current="page"] { color: var(--ink); }
 }
 .qr-share summary::-webkit-details-marker { display: none; }
 .qr-share summary .ico { flex: none; width: 20px; height: 20px; color: var(--accent-icon); }
-.qr-share summary .chev { margin-left: auto; transition: transform .2s; }
+.qr-share summary .chev { margin-left: auto; }
 .qr-share[open] summary .chev { transform: rotate(180deg); }
 .qr-share summary:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: var(--radius-panel); }
 /* White behind the code in both themes: a camera reads dark squares on light. */
@@ -321,7 +323,6 @@ nav a:hover, nav a[aria-current="page"] { color: var(--ink); }
   padding: 14px 22px; border-radius: var(--radius-field); border: 0;
 }
 .btn:hover { filter: brightness(1.06); }
-.btn[aria-disabled="true"] { opacity: .6; pointer-events: none; }
 .btn-quiet {
   background: transparent; color: var(--ink);
   border: 1px solid var(--edge); font-weight: 700;
@@ -604,7 +605,7 @@ footer {
   font-size: 17px; font-weight: 700; line-height: 1.4; color: var(--ink);
 }
 .faq summary::-webkit-details-marker { display: none; }
-.faq summary .ico { flex: none; width: 20px; height: 20px; color: var(--accent-icon); transition: transform .2s; }
+.faq summary .ico { flex: none; width: 20px; height: 20px; color: var(--accent-icon); }
 .faq details[open] summary .ico { transform: rotate(180deg); }
 .faq summary:hover { color: var(--accent-ink); text-decoration: underline; text-decoration-color: var(--hover-line); text-decoration-thickness: 2px; text-underline-offset: 4px; }
 .faq summary:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: var(--radius-panel); }
@@ -625,7 +626,7 @@ footer {
   display: inline-flex; align-items: center; gap: 10px; margin-top: 28px; position: relative;
   color: var(--accent-icon); font-weight: 700; font-size: 16px; text-decoration: none;
 }
-.arrow-link .ico { width: 17px; height: 17px; transition: transform .15s; }
+.arrow-link .ico { width: 17px; height: 17px; }
 .arrow-link:hover .ico { transform: translateX(3px); }
 .trust-link-narrow { display: none; }
 
@@ -982,7 +983,6 @@ html[lang="bn"] .fcard h3, html[lang="bn"] .see-item h3 { letter-spacing: 0; }
 /* -- the screenshots ---------------------------------------------------------------
    The pictures show only at page size (the owner's choice): a .still is a plain block. */
 :where(div.still) { display: block; width: 100%; }
-:where(div.still.frame) { font: inherit; color: inherit; }
 /* And they are not offered for saving: no drag, no long-press callout, no "Save image" /
    "Open image in new tab" on a right-click or a long-press -- the pointer passes through the
    picture to the frame behind it. A deterrent, not a lock: what a browser shows it has
@@ -990,11 +990,6 @@ html[lang="bn"] .fcard h3, html[lang="bn"] .see-item h3 { letter-spacing: 0; }
 img {
   -webkit-user-drag: none; user-select: none; -webkit-user-select: none;
   -webkit-touch-callout: none; pointer-events: none;
-}
-/* Words for a screen reader that the picture already says to everyone else. */
-.sr-only {
-  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden;
-  clip: rect(0 0 0 0); white-space: nowrap; border: 0;
 }
 /* The first stop for a keyboard on every page: out of sight until it has focus, then over
    the header's top-left corner, where the eye already is. */
@@ -1080,7 +1075,7 @@ main:focus { outline: none; }
 .pic { margin: 0; flex: 1 1 0; min-width: 0; max-width: 360px; }
 /* Bare dialog screenshots only. A drawn phone is a .still.frame, and reaching its pictures
    here showed both of its light and dark pair at once and put a border round each. */
-.pic > img, .pic > div.still:not(.frame) > img { display: block; width: 100%; height: auto; border-radius: var(--radius-panel); border: 1px solid var(--edge); }
+.pic > div.still:not(.frame) > img { display: block; width: 100%; height: auto; border-radius: var(--radius-panel); border: 1px solid var(--edge); }
 .pic figcaption { margin-top: 10px; color: var(--ink-muted); font-size: 13.5px; line-height: 1.5; }
 .step-wide .step-pics { margin-top: 36px; }
 .gal-3 .pic { max-width: none; }
@@ -1175,7 +1170,7 @@ main:focus { outline: none; }
      buttons under it do the same for anyone who does not think to swipe. */
   .gal-track {
     gap: 0; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none;
-    align-items: flex-start; transition: height .25s ease;
+    align-items: flex-start;
   }
   .gal-track::-webkit-scrollbar { display: none; }
   .gal .pic, .gal-phones .pic { flex: 0 0 100%; max-width: none; scroll-snap-align: start; }
@@ -1199,10 +1194,27 @@ main:focus { outline: none; }
   .gal-next { margin-left: auto; background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
   .gal-next:disabled { background: none; color: var(--ink-faint); border-color: var(--edge); }
   .gal-dots { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; }
-  .gal-dot { width: 8px; height: 8px; border-radius: 999px; background: var(--edge); transition: width .2s; }
+  .gal-dot { width: 8px; height: 8px; border-radius: 999px; background: var(--edge); }
   .gal-dot.on { width: 22px; background: var(--accent); }
   /* One line: with three dots the row ran out of room and "১ / ৩" broke after the slash. */
   .gal-count { color: var(--ink-muted); font-size: 14px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  /* Prev, the dots, the count and Next cannot wrap, and on a phone narrower than about 420
+     they ran past the card and the whole page scrolled sideways (334px at 320, 350 in
+     Bangla). Tighter there, and the count -- which the dots already show -- is kept for a
+     screen reader only, still announced when the picture changes. */
+  @media (max-width: 419px) {
+    .gal-nav { gap: 8px; }
+    .gal-btn { padding: 0 12px; }
+    .gal-count {
+      position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden;
+      clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+    }
+  }
+  /* And at 320 the Bangla Prev and Next were still 6px wider than the card. */
+  @media (max-width: 359px) {
+    .gal-nav { gap: 6px; }
+    .gal-btn { padding: 0 10px; }
+  }
 
   .done { margin-top: 20px; padding: 14px; gap: 10px; font-size: 14.5px; }
   .done-tick { width: 28px; height: 28px; }
@@ -1407,4 +1419,14 @@ html[lang="bn"] .priv-sum dd, html[lang="bn"] .priv-toc p, html[lang="bn"] .plab
 }
 @media (min-width: 720px) and (max-width: 1199px) {
   .fcards-4 .fcard p { text-align: justify; text-justify: inter-word; hyphens: auto; }
+}
+
+/* Only for a reader who has not asked the phone for less motion, like the buttons' fades
+   and the download note above: the menu's bars, the chevrons, the arrows, and the phone
+   gallery's height and dots used to move regardless. */
+@media (prefers-reduced-motion: no-preference) {
+  #menu path, .qr-share summary .chev, .faq summary .ico { transition: transform .2s; }
+  .arrow-link .ico { transition: transform .15s; }
+  .gal-track { transition: height .25s ease; }
+  .gal-dot { transition: width .2s; }
 }

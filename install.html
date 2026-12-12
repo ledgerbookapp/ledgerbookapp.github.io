@@ -206,8 +206,8 @@
       <p data-s="verifyBody">Every release publishes the fingerprint of its own file. If the number worked out from your copy matches the one below, the file is byte for byte the one that was published. The app checks its own updates the same way: one that does not match its fingerprint, or is signed with another key, is not installed. This is optional — most people skip it.</p>
       <p data-s="verifyHow">To work the number out, copy the file to a computer and run one of these in its folder:</p>
       <dl class="verify-cmds">
-        <dt data-s="verifyWin">Windows</dt><dd><code>certutil -hashfile <span data-rel="apkName">LedgerBook_v….apk</span> SHA256</code></dd>
-        <dt data-s="verifyMac">Mac or Linux</dt><dd><code>shasum -a 256 <span data-rel="apkName">LedgerBook_v….apk</span></code></dd>
+        <dt data-s="verifyWin">Windows</dt><dd><code>certutil -hashfile <span data-rel="apkName">LedgerBook.apk</span> SHA256</code></dd>
+        <dt data-s="verifyMac">Mac or Linux</dt><dd><code>shasum -a 256 <span data-rel="apkName">LedgerBook.apk</span></code></dd>
       </dl>
     </div>
     <div class="hash-card">
@@ -215,7 +215,7 @@
         <b><span class="only-wide" data-rel="hashTitle">SHA-256</span><span class="only-narrow" data-rel="hashTitleShort">SHA-256</span></b>
         <button type="button" class="copy-btn" data-copy="#dl-hash" hidden>
           <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg>
-          <span data-s="hashCopy">Copy</span></button>
+          <span data-s="hashCopy" aria-live="polite">Copy</span></button>
       </div>
       <!-- Filled from the release body once the API answers; until then it says where the
            number is, which is honest -- a fingerprint printed from memory would be worse
@@ -234,7 +234,7 @@
       <p data-s="footerNote">Built for keeping one household’s books. No trackers on this page.</p>
     </div>
     <p class="foot-links">
-      <span class="foot-ver" data-site-version>Website v2.26.7</span>
+      <span class="foot-ver" data-site-version>Website v2.26.8</span>
       <a href="privacy.html" data-s="navPrivacy">Privacy</a>
       <a href="install.html" data-s="navInstall">How to install</a>
     </p>

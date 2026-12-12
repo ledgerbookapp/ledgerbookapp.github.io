@@ -1,8 +1,18 @@
 // Website render only, never committed to the app: the site's changes to the gallery, applied
-// to a worktree of the release tag (v2.3.8 since site 2.26.7). Usage: node gallery-changes.js <worktree>. Built for site
-// 2.21.0-2.23.2; the month counted from the gallery's held clock (25 Oct 2026) since 2.25.1.
+// to a worktree of the release tag (v2.3.8 since site 2.26.7). Usage: node gallery-changes.js <worktree>.
+// First written for site 2.21.0; the month counted from the gallery's held clock (25 Oct 2026) since 2.25.1.
+//
+// All or nothing: every file is changed in memory first and written only once all of them
+// have matched, so a failed anchor leaves the worktree as it was and the run can be repeated.
+// A worktree that already has the changes is reported and left alone.
 const fs = require('fs');
+if (!process.argv[2]) throw new Error('usage: node gallery-changes.js <worktree>');
 const root = process.argv[2] + '/app/src/test/java/com/ledgerbook/app/gallery/';
+if (fs.readFileSync(root + 'GalleryTest.kt', 'utf8').includes('sceneName.methodName')) {
+  console.log('already applied -- nothing changed');
+  process.exit(0);
+}
+const pending = [];
 function edit(file, pairs) {
   const p = root + file;
   let s = fs.readFileSync(p, 'utf8');
@@ -13,7 +23,7 @@ function edit(file, pairs) {
     if (n !== 1) throw new Error(file + ': ' + n + ' x ' + a.slice(0, 70));
     s = s.replace(a, () => b);
   }
-  fs.writeFileSync(p, crlf ? s.replace(/\n/g, '\r\n') : s);
+  pending.push([p, crlf ? s.replace(/\n/g, '\r\n') : s]);
 }
 
 edit('GalleryTest.kt', [
@@ -139,4 +149,5 @@ edit('Gallery03HomeTest.kt', [
   @Test fun webFlowBangla() = scene("06-Money-Flow", english = false) { Main(AppPage.MONEY_FLOW) }
 `],
 ]);
+for (const [p, text] of pending) fs.writeFileSync(p, text);
 console.log('ok');

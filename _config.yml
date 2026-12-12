@@ -1,0 +1,9 @@
+# GitHub Pages runs Jekyll over this folder. The pages are plain HTML and need nothing from
+# it; this file is here only to keep the site's own working files off the published site --
+# README.md (rendered raw, with notes about the machine it is built on), CHANGELOG.md
+# (rendered as a page) and check.js. Folders starting with _ (like _tools) are left out
+# already.
+exclude:
+  - README.md
+  - CHANGELOG.md
+  - check.js

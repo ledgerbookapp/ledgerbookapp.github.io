@@ -41,7 +41,10 @@ LB_GALLERY=1 ./gradlew :app:testDebugUnitTest --rerun -Proborazzi.test.record=tr
  --tests "$G.Gallery11BackupTest.backupsOn" --tests "$G.Gallery11BackupTest.backupsOnBangla" \
  --tests "$G.Gallery01OnboardingTest"
 
-# 3. To WebP (44 files; a line saying "English copy" means a Bangla scene was not drawn)
+# 3. To WebP (44 files). Back in the app folder first: step 2 left the shell in the worktree,
+# which has no site/. towebp exits 1, naming them, if a scene was not drawn or a Bangla one
+# came out as an English copy -- a gallery test failed; do not copy that folder into the site.
+cd /e/Projects/LedgerBook
 mkdir "$S/web"
 node site/_tools/towebp.js "$(cygpath -w "$S/g/app/build/reports/contrast")" "$(cygpath -w "$S/web")"
 node site/_tools/sheet.js "$(cygpath -w "$S/web")" "^app-.*-light\.webp$" "$(cygpath -w "$S/sheet.png")"
@@ -58,6 +61,14 @@ git worktree remove --force "$S/g" || cmd //c rd /s /q "\\\\?\\$(cygpath -w "$S/
 git worktree prune
 ```
 
-Then `assets/screens/SOURCE` (its first line, and the list of renders), the version and the
-changelog, as for any site change. If an app change has moved a line `gallery-changes.js`
-looks for, it stops and names the file and the line; fix the pair there and run it again.
+Then the version everywhere it is written -- `check.js` compares all of these and names any
+that disagree:
+
+- `assets/screens/SOURCE` line 1 (the app version), and a paragraph on what changed
+- the tag above, and line 2 of `gallery-changes.js`
+- `SITE_VERSION` in `assets/site.js`, the four page footers, and README.md's "Every footer says"
+- a new row in `CHANGELOG.md`, with the previous row's commit filled in
+- `<lastmod>` in `sitemap.xml` for each page the commit touches
+
+If an app change has moved a line `gallery-changes.js` looks for, it stops and names the file
+and the line, having written nothing; fix the pair there and run it again.

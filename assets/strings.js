@@ -20,6 +20,8 @@ const S = {
   navFeatures:  ['Features', 'কী কী আছে'],
   navPrivacy:   ['Privacy', 'গোপনীয়তা'],
   langLabel:    ['বাংলা', 'English'],
+  // The same button's spoken name. Like its face, it is in the language it offers.
+  langSwitch:   ['বাংলায় দেখুন', 'Read in English'],
   // Read out by the theme button's aria-label; the glyph beside it says the same thing
   // to everyone who can see it.
   toDark:       ['Switch to the dark theme', 'ডার্ক থিম চালু করুন'],
@@ -29,8 +31,8 @@ const S = {
   menuClose:    ['Close the menu', 'মেনু বন্ধ করুন'],
   // The first thing a keyboard reaches on every page, shown only once it has focus.
   skipLink:     ['Skip to the content', 'মূল লেখায় যান'],
-  // Each page's <title> and meta description, in the language on the page: the site opens in
-  // Bangla, and a search engine that runs the script read a Bangla page under an English title.
+  // Each page's <title> and meta description, in the language on the page: a reader may be
+  // in Bangla, and a search engine that runs the script read a Bangla page under an English title.
   // Link previews (og:, twitter:) are read without script, so they stay in the HTML's English.
   docHome:      ['LedgerBook — your money, your phone, nobody else',
                  'LedgerBook — আপনার টাকার হিসাব আপনার ফোনেই'],
@@ -497,7 +499,7 @@ const S = {
   // 2.3.1: the app calls Slate "Graphite" (গ্র্যাফাইট).
   // 2.3.2: the light theme opens in Graphite unless an accent was chosen.
   fLookBody:    ['Bangla or English; light mode in graphite (the default) or rainbow, dark mode in gold or rainbow; and the text size you like — change any of them whenever you want. Set to System, the text follows your phone’s settings, up to the app’s Large size; you can also pick Compact, Standard or Large yourself. Buttons are made easy to tap.',
-                 'বাংলা বা ইংরেজি; লাইট মোডে গ্র্যাফাইট (শুরুতে এটাই) বা রংধনু, ডার্ক মোডে সোনালি বা রংধনু থিম; আর পছন্দমতো ফন্ট সাইজ —সবকিছুই পরিবর্তন করতে পারবেন যখন খুশি। ফন্ট সাইজ System-এ রাখলে লেখা ফোনের সেটিংস অনুযায়ী দেখাবে, তবে অ্যাপের "বড়" সাইজের চেয়ে বড় হবে না। চাইলে কমপ্যাক্ট, স্ট্যান্ডার্ড বা বড় সাইজও বেছে নিতে পারবেন। বোতামগুলোও সহজে ট্যাপ করার মতো করে তৈরি।'],
+                 'বাংলা বা ইংরেজি; লাইট মোডে গ্র্যাফাইট (শুরুতে এটাই) বা রংধনু, ডার্ক মোডে সোনালি বা রংধনু থিম; আর পছন্দমতো ফন্ট সাইজ — সবকিছুই পরিবর্তন করতে পারবেন যখন খুশি। ফন্ট সাইজ System-এ রাখলে লেখা ফোনের সেটিংস অনুযায়ী দেখাবে, তবে অ্যাপের "বড়" সাইজের চেয়ে বড় হবে না। চাইলে কমপ্যাক্ট, স্ট্যান্ডার্ড বা বড় সাইজও বেছে নিতে পারবেন। বোতামগুলোও সহজে ট্যাপ করার মতো করে তৈরি।'],
   // 1.1.69. Said as the release notes say it: what goes in the list, and that the list
   // is the phone's alone -- the privacy page's promise has to hold for it too.
   f9Head:       ['A list behind the bell', 'বেল আইকনে একটি তালিকা'],
