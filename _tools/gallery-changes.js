@@ -1,5 +1,5 @@
 // Website render only, never committed to the app: the site's changes to the gallery, applied
-// to a worktree of the release tag (v2.3.8 since site 2.26.7). Usage: node gallery-changes.js <worktree>.
+// to a worktree of the release tag (v2.4.1 since site 2.26.9). Usage: node gallery-changes.js <worktree>.
 // First written for site 2.21.0; the month counted from the gallery's held clock (25 Oct 2026) since 2.25.1.
 //
 // All or nothing: every file is changed in memory first and written only once all of them

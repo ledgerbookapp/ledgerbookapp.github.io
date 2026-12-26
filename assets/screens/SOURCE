@@ -1,4 +1,4 @@
-2.3.8
+2.4.1
 
 The app version the pictures in this folder show.
 
@@ -121,6 +121,16 @@ For v2.26.7 every scene was rendered again from app 2.3.8, the same way. Of the 
 different and went in: the first-launch name step, light and dark, English and Bangla (2.3.8
 moves the app's fields to TextFieldState). The other 40 were byte for byte the same, as was the
 share picture.
+For v2.26.9 every scene was rendered again from app 2.4.1, the same way (2.3.9 and 2.4.0 were
+not rendered on their own: 2.4.1 carries what they changed). Of the 44, fourteen came out
+different and went in: Home's four, light and dark, English and Bangla, with 2.4.1's bottom bar
+(Home, Analytics, a round "+" for a new account, Money Flow, Settings); and ten Bangla ones
+whose words 2.3.9's catalogue review changed -- Transactions' "আমার অ্যাকাউন্টস", Backups'
+"দৈনিক ব্যাকআপ", and the first-launch steps' "৪-সংখ্যার" PIN lines and their sample card's
+"ঢুকেছে / বেরিয়েছে", light and dark. The other 30 were byte for byte the same. 2.4.1's FDR
+profit, booked in the deposit, shows in none of them: the sample ledger's FDRs hold only their
+opening balance. The share picture was made again from the new dark Home; the round "+" peeks
+over the frame's bottom edge.
 
 Since site v2.21.0 the app's pictures have a gap at the top and the bottom in the screen's
 own colour: the gallery draws no status bar, so the page's title sat on the frame's top
