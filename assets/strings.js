@@ -465,11 +465,16 @@ const S = {
   f5Head:       ['Which account did the work', 'কোন অ্যাকাউন্ট দিয়ে কী হলো'],
   // 2.0.2: each account marked in its own colour. 2.1.2–2.1.3: the In, Out and No Change
   // tabs, their counts coloured green, red and blue.
-  f5Body:       ['Money in and money out for each account side by side, each marked in its ' +
-                 'own colour, so you can see which one everything actually runs through and ' +
-                 'which is just sitting there. Tabs pick out the accounts money came into, the ' +
-                 'ones it left and the ones it did not touch, counted in green, red and blue.',
-                 'প্রতিটি অ্যাকাউন্টে কত টাকা ঢুকল আর কত বেরোল, পাশাপাশি, প্রতিটি নিজের রঙে — তাই বোঝা যায় কোন অ্যাকাউন্ট দিয়ে আসলে সব চলছে, আর কোনটি শুধু পড়ে আছে। ট্যাব দিয়ে আলাদা করে দেখা যায় কোন অ্যাকাউন্টে টাকা ঢুকেছে, কোনটি থেকে বেরিয়েছে, আর কোনটিতে কোনো বদল নেই — সংখ্যাগুলো সবুজ, লাল আর নীলে।'],
+  // 2.4.4: the accounts sit under Bank, Cash, Mobile Wallet and Investment, each kind opening and
+  // shutting; a row's bar runs from the month's opening to its closing (48d576d0). In, Out and
+  // No Change open the kinds they find. 2.4.3: No Change only where nothing moved (24fbaa33).
+  f5Body:       ['Each account’s month on a line of its own colour — what it began with, what ' +
+                 'it ended on and a bar from one to the other, with the money in and out — so you ' +
+                 'can see which one everything actually runs through and which is just sitting ' +
+                 'there. The accounts sit under Bank, Cash, Mobile Wallet and Investment, each ' +
+                 'opening and shutting. Tabs pick out the accounts money came into, the ones it ' +
+                 'left and the ones it did not touch, counted in green, red and blue.',
+                 'প্রতিটি অ্যাকাউন্টের মাস এক লাইনে, তার নিজের রঙে — মাসের শুরুতে কত ছিল, শেষে কত দাঁড়াল, আর শুরু থেকে শেষ পর্যন্ত একটি দণ্ড, সঙ্গে কত ঢুকল আর কত বেরোল — তাই বোঝা যায় কোন অ্যাকাউন্ট দিয়ে আসলে সব চলছে, আর কোনটি শুধু পড়ে আছে। অ্যাকাউন্টগুলো থাকে ব্যাংক, নগদ, মোবাইল ওয়ালেট আর বিনিয়োগ — এই ভাগে, প্রতিটি ভাগ খোলা-বন্ধ করা যায়। ট্যাব দিয়ে আলাদা করে দেখা যায় কোন অ্যাকাউন্টে টাকা ঢুকেছে, কোনটি থেকে বেরিয়েছে, আর কোনটিতে কোনো বদল নেই — সংখ্যাগুলো সবুজ, লাল আর নীলে।'],
 
   featKeepTitle:['Loans, backups and safety',
                  'ধার, ব্যাকআপ আর নিরাপত্তা'],

@@ -1,4 +1,4 @@
-2.4.1
+2.4.5
 
 The app version the pictures in this folder show.
 
@@ -131,6 +131,14 @@ whose words 2.3.9's catalogue review changed -- Transactions' "আমার অ�
 profit, booked in the deposit, shows in none of them: the sample ledger's FDRs hold only their
 opening balance. The share picture was made again from the new dark Home; the round "+" peeks
 over the frame's bottom edge.
+
+For v2.26.10 every scene was rendered again from app 2.4.5, the same way (2.4.2 to 2.4.4 were
+not rendered on their own: 2.4.5 carries what they changed). Of the 44, eight came out
+different and went in: Home's four, the bottom bar 2dp higher (2.4.2), and Money Flow's four,
+its accounts under Bank, Cash, Mobile Wallet and Investment, all shut as the page opens under
+All, and an "i" beside Closing Balance in place of the note under the card (2.4.4). The other
+36 were byte for byte the same; 2.4.5's account-card flowers are on the New/Edit Account form,
+which no picture shows. The share picture was made again from the new dark Home.
 
 Since site v2.21.0 the app's pictures have a gap at the top and the bottom in the screen's
 own colour: the gallery draws no status bar, so the page's title sat on the frame's top
